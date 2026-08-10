@@ -103,49 +103,180 @@
   .apex-login-stage {
     position: relative;
     isolation: isolate;
+    min-height: 100dvh;
     overflow: hidden;
+    background: #040302;
   }
 
-  .apex-login-stage::before {
-    content: '';
+  .apex-login-aurora {
     position: absolute;
-    inset: 0;
-    z-index: -2;
+    inset: -20% -10%;
+    z-index: 0;
     background:
-      radial-gradient(800px 400px at 50% 0%, rgba(201, 154, 63, 0.18), transparent 60%),
-      var(--apex-bg);
+      radial-gradient(ellipse 55% 40% at 50% 18%, rgba(201, 154, 63, 0.28), transparent 62%),
+      radial-gradient(ellipse 40% 35% at 18% 78%, rgba(94, 70, 29, 0.22), transparent 60%),
+      radial-gradient(ellipse 35% 30% at 88% 72%, rgba(201, 154, 63, 0.12), transparent 55%),
+      linear-gradient(180deg, #0a0805 0%, #040302 55%, #020201 100%);
+    animation: apex-aurora-drift 14s ease-in-out infinite alternate;
   }
 
-  .apex-login-stage::after {
-    content: '';
+  .apex-login-grid {
     position: absolute;
     inset: 0;
-    z-index: -1;
-    background: linear-gradient(180deg, transparent, rgba(6, 5, 4, 0.85) 70%);
+    z-index: 1;
+    background-image:
+      linear-gradient(rgba(201, 154, 63, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201, 154, 63, 0.045) 1px, transparent 1px);
+    background-size: 72px 72px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black 20%, transparent 75%);
     pointer-events: none;
   }
 
-  .apex-brand-mark {
-    display: grid;
-    place-items: center;
-    width: 3.5rem;
-    height: 3.5rem;
-    border: 1px solid var(--apex-line-strong);
-    background: linear-gradient(160deg, rgba(244, 207, 120, 0.2), rgba(94, 70, 29, 0.35));
-    color: var(--apex-gold-bright);
-    font-family: var(--font-display);
-    font-size: 1.75rem;
+  .apex-login-vignette {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background:
+      radial-gradient(ellipse 80% 70% at 50% 45%, transparent 30%, rgba(0, 0, 0, 0.55) 100%),
+      linear-gradient(180deg, rgba(4, 3, 2, 0.15), transparent 25%, transparent 70%, rgba(4, 3, 2, 0.85));
+    pointer-events: none;
+  }
+
+  .apex-login-logo {
+    position: relative;
+    filter: drop-shadow(0 0 40px rgba(201, 154, 63, 0.35)) drop-shadow(0 24px 48px rgba(0, 0, 0, 0.65));
+    animation: apex-logo-breathe 5.5s ease-in-out infinite;
+  }
+
+  .apex-login-logo::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 8%;
+    width: 70%;
+    height: 18%;
+    translate: -50% 0;
+    background: radial-gradient(ellipse at center, rgba(201, 154, 63, 0.35), transparent 70%);
+    filter: blur(18px);
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .apex-login-cta {
+    position: relative;
+    display: inline-flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 0.85rem;
+    overflow: hidden;
+    isolation: isolate;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: linear-gradient(180deg, #6a76f5 0%, #5865f2 48%, #4752c4 100%);
+    color: #fff;
+    font-family: var(--font-head);
+    font-size: 1.05rem;
+    font-weight: 600;
     letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 1.15rem 1.5rem;
+    clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+    box-shadow:
+      0 0 0 1px rgba(201, 154, 63, 0.12),
+      0 18px 48px rgba(88, 101, 242, 0.28),
+      0 8px 24px rgba(0, 0, 0, 0.45);
+    transition:
+      transform 0.25s ease,
+      box-shadow 0.25s ease,
+      filter 0.25s ease;
+    cursor: pointer;
+  }
+
+  .apex-login-cta:hover:not(:disabled) {
+    transform: translateY(-2px);
+    filter: brightness(1.06);
+    box-shadow:
+      0 0 0 1px rgba(201, 154, 63, 0.22),
+      0 22px 56px rgba(88, 101, 242, 0.38),
+      0 10px 28px rgba(0, 0, 0, 0.5);
+  }
+
+  .apex-login-cta:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  .apex-login-cta:disabled {
+    opacity: 0.65;
+    cursor: wait;
+  }
+
+  .apex-login-cta:focus-visible {
+    outline: 2px solid var(--apex-gold-bright);
+    outline-offset: 4px;
+  }
+
+  .apex-login-cta-shine {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: linear-gradient(
+      110deg,
+      transparent 30%,
+      rgba(255, 255, 255, 0.22) 48%,
+      transparent 62%
+    );
+    transform: translateX(-120%);
+    animation: apex-cta-shine 4.8s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .apex-login-error {
+    border: 1px solid rgba(194, 59, 44, 0.4);
+    background: rgba(194, 59, 44, 0.12);
+    color: #f0b4ad;
+    padding: 0.85rem 1rem;
+    font-size: 0.9rem;
+    line-height: 1.45;
     clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
   }
 
-  .apex-discord-btn {
-    background: var(--apex-discord) !important;
-    border-color: transparent !important;
-    color: #fff !important;
+  @keyframes apex-aurora-drift {
+    from {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    to {
+      transform: translate3d(0, -2.5%, 0) scale(1.04);
+    }
   }
 
-  .apex-discord-btn:hover:not(:disabled) {
-    background: #6a76f5 !important;
+  @keyframes apex-logo-breathe {
+    0%,
+    100% {
+      filter: drop-shadow(0 0 36px rgba(201, 154, 63, 0.28)) drop-shadow(0 24px 48px rgba(0, 0, 0, 0.65));
+      transform: translateY(0);
+    }
+    50% {
+      filter: drop-shadow(0 0 56px rgba(244, 207, 120, 0.42)) drop-shadow(0 28px 52px rgba(0, 0, 0, 0.7));
+      transform: translateY(-6px);
+    }
+  }
+
+  @keyframes apex-cta-shine {
+    0%,
+    55% {
+      transform: translateX(-120%);
+    }
+    75%,
+    100% {
+      transform: translateX(120%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .apex-login-aurora,
+    .apex-login-logo,
+    .apex-login-cta-shine {
+      animation: none;
+    }
   }
 }
