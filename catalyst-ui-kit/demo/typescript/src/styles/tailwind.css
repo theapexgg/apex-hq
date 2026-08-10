@@ -1,6 +1,151 @@
 @import 'tailwindcss';
 
+/*
+  Apex website theme → HQ
+  Source tokens from www.theapex.gg (gold / charcoal / cream)
+*/
+
+:root {
+  --apex-gold: #c99a3f;
+  --apex-gold-bright: #f4cf78;
+  --apex-gold-deep: #5e461d;
+  --apex-gold-dim: #3d3014;
+  --apex-bg: #060504;
+  --apex-bg-raise: #0b0906;
+  --apex-bg-panel: #100c08;
+  --apex-text: #eae4d6;
+  --apex-text-muted: #84806f;
+  --apex-text-faint: #4a463c;
+  --apex-line: rgba(201, 154, 63, 0.14);
+  --apex-line-strong: rgba(201, 154, 63, 0.32);
+  --apex-red: #c23b2c;
+  --apex-green: #5fbf6e;
+  --apex-discord: #5865f2;
+}
+
 @theme {
-  --font-sans: Inter, sans-serif;
-  --font-sans--font-feature-settings: 'cv11';
+  --font-sans: 'General Sans', 'Oswald', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bebas Neue', 'Oswald', sans-serif;
+  --font-head: 'Oswald', 'General Sans', sans-serif;
+
+  /* Warm charcoal scale (replaces cool zinc for Apex look) */
+  --color-zinc-50: #f5f0e4;
+  --color-zinc-100: #eae4d6;
+  --color-zinc-200: #d8d0be;
+  --color-zinc-300: #c5bfae;
+  --color-zinc-400: #a39e8c;
+  --color-zinc-500: #84806f;
+  --color-zinc-600: #5c574c;
+  --color-zinc-700: #3d3628;
+  --color-zinc-800: #1a1510;
+  --color-zinc-900: #0b0906;
+  --color-zinc-950: #060504;
+
+  /* Gold as primary accent (Catalyst focus / links lean on blue) */
+  --color-blue-400: #f4cf78;
+  --color-blue-500: #c99a3f;
+  --color-blue-600: #a87c2e;
+  --color-blue-700: #5e461d;
+
+  --color-amber-300: #f7e2a4;
+  --color-amber-400: #f4cf78;
+  --color-amber-500: #c99a3f;
+  --color-amber-600: #a87c2e;
+  --color-amber-700: #5e461d;
+
+  --color-lime-400: #5fbf6e;
+  --color-lime-500: #5fbf6e;
+
+  --color-apex-gold: #c99a3f;
+  --color-apex-gold-bright: #f4cf78;
+  --color-apex-bg: #060504;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--apex-bg);
+  }
+
+  body {
+    min-height: 100dvh;
+    background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(201, 154, 63, 0.1), transparent 55%),
+      radial-gradient(900px 500px at 100% 0%, rgba(201, 154, 63, 0.06), transparent 50%),
+      var(--apex-bg);
+    color: var(--apex-text);
+    font-family: var(--font-sans);
+  }
+
+  ::selection {
+    background: rgba(201, 154, 63, 0.35);
+    color: #fff8eb;
+  }
+}
+
+@layer components {
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: 0.04em;
+  }
+
+  .font-head {
+    font-family: var(--font-head);
+    letter-spacing: 0.02em;
+  }
+
+  .apex-panel {
+    background: linear-gradient(180deg, rgba(201, 154, 63, 0.045), rgba(0, 0, 0, 0.3));
+    border: 1px solid var(--apex-line);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+  }
+
+  .apex-login-stage {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  .apex-login-stage::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(800px 400px at 50% 0%, rgba(201, 154, 63, 0.18), transparent 60%),
+      var(--apex-bg);
+  }
+
+  .apex-login-stage::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, transparent, rgba(6, 5, 4, 0.85) 70%);
+    pointer-events: none;
+  }
+
+  .apex-brand-mark {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border: 1px solid var(--apex-line-strong);
+    background: linear-gradient(160deg, rgba(244, 207, 120, 0.2), rgba(94, 70, 29, 0.35));
+    color: var(--apex-gold-bright);
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    letter-spacing: 0.06em;
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  }
+
+  .apex-discord-btn {
+    background: var(--apex-discord) !important;
+    border-color: transparent !important;
+    color: #fff !important;
+  }
+
+  .apex-discord-btn:hover:not(:disabled) {
+    background: #6a76f5 !important;
+  }
 }
