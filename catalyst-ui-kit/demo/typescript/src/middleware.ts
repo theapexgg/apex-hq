@@ -1,4 +1,4 @@
-import { APEX_API_BASE, HQ_SESSION_COOKIE } from '@/lib/apex-auth'
+import { APEX_API_BASE, HQ_SESSION_COOKIE, isLocalAuthBypass } from '@/lib/apex-auth'
 import { isStaffUser, type StaffCandidate } from '@/lib/staff'
 import { NextRequest, NextResponse } from 'next/server'
 
@@ -57,9 +57,30 @@ async function verifyStaffFromCookie(jarEncoded: string): Promise<StaffCandidate
   }
 }
 
+function passThrough(request: NextRequest, pathname: string, cacheControl?: string) {
+  const requestHeaders = new Headers(request.headers)
+  requestHeaders.set('x-hq-path', pathname)
+  const res = NextResponse.next({
+    request: { headers: requestHeaders },
+  })
+  res.headers.set('X-Frame-Options', 'DENY')
+  res.headers.set('X-Content-Type-Options', 'nosniff')
+  res.headers.set('Referrer-Policy', 'no-referrer')
+  if (cacheControl) res.headers.set('Cache-Control', cacheControl)
+  return res
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
   const method = request.method.toUpperCase()
+
+  // Local next dev — skip Discord/session gate
+  if (isLocalAuthBypass()) {
+    if (pathname === '/login' || pathname.startsWith('/auth/')) {
+      return NextResponse.redirect(new URL('/', request.url))
+    }
+    return passThrough(request, pathname, 'no-store')
+  }
 
   // Only POST is public for discord code exchange / password login
   if (pathname === '/api/auth/discord' && method !== 'POST' && method !== 'OPTIONS') {
@@ -73,15 +94,7 @@ export async function middleware(request: NextRequest) {
   }
 
   if (isPublicPath(pathname)) {
-    const requestHeaders = new Headers(request.headers)
-    requestHeaders.set('x-hq-path', pathname)
-    const res = NextResponse.next({
-      request: { headers: requestHeaders },
-    })
-    res.headers.set('X-Frame-Options', 'DENY')
-    res.headers.set('X-Content-Type-Options', 'nosniff')
-    res.headers.set('Referrer-Policy', 'no-referrer')
-    return res
+    return passThrough(request, pathname)
   }
 
   // Everything else requires a verified staff session
@@ -96,16 +109,7 @@ export async function middleware(request: NextRequest) {
     return isApi ? denyApi(403, 'forbidden') : denyPage(request, 'forbidden')
   }
 
-  const requestHeaders = new Headers(request.headers)
-  requestHeaders.set('x-hq-path', pathname)
-  const res = NextResponse.next({
-    request: { headers: requestHeaders },
-  })
-  res.headers.set('X-Frame-Options', 'DENY')
-  res.headers.set('X-Content-Type-Options', 'nosniff')
-  res.headers.set('Referrer-Policy', 'no-referrer')
-  res.headers.set('Cache-Control', 'no-store')
-  return res
+  return passThrough(request, pathname, 'no-store')
 }
 
 export const config = {

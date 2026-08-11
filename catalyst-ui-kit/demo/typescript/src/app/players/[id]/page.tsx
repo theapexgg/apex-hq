@@ -2,8 +2,7 @@ import { Avatar } from '@/components/avatar'
 import { Badge } from '@/components/badge'
 import { Button } from '@/components/button'
 import { DescriptionDetails, DescriptionList, DescriptionTerm } from '@/components/description-list'
-import { Divider } from '@/components/divider'
-import { Heading, Subheading } from '@/components/heading'
+import { SectionHeader, StatCard, Surface } from '@/components/page-header'
 import { Text } from '@/components/text'
 import { getPlayer, getPunishments } from '@/data'
 import type { Metadata } from 'next'
@@ -24,12 +23,17 @@ export default async function PlayerDetailPage({ params }: { params: { id: strin
 
   return (
     <>
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--apex-line)] pb-6">
         <div className="flex items-center gap-4">
-          <Avatar src={`https://mc-heads.net/avatar/${player.username}/64`} className="size-16" square alt="" />
+          <div className="rounded-xl border border-[var(--apex-line)] bg-[var(--apex-bg-panel)] p-1.5">
+            <Avatar src={`https://mc-heads.net/avatar/${player.username}/64`} className="size-16" square alt="" />
+          </div>
           <div>
-            <Heading>{player.username}</Heading>
-            <Text className="mt-1 font-mono text-sm">{player.uuid}</Text>
+            <div className="font-head text-xs uppercase tracking-[0.18em] text-[var(--apex-gold)]">Player</div>
+            <h1 className="mt-1 font-head text-2xl uppercase tracking-wide text-[var(--apex-text)] sm:text-xl">
+              {player.username}
+            </h1>
+            <Text className="mt-1 font-mono text-sm text-[var(--apex-text-muted)]">{player.uuid}</Text>
             <div className="mt-2 flex flex-wrap gap-2">
               <Badge color="zinc">{player.rank}</Badge>
               <Badge color={player.status === 'online' ? 'lime' : player.status === 'afk' ? 'amber' : 'zinc'}>
@@ -40,7 +44,7 @@ export default async function PlayerDetailPage({ params }: { params: { id: strin
           </div>
         </div>
         <div className="flex flex-wrap gap-3">
-          <Button outline href="/moderation">
+          <Button outline href="/punishments">
             Punish
           </Button>
           <Button outline>Message</Button>
@@ -48,18 +52,16 @@ export default async function PlayerDetailPage({ params }: { params: { id: strin
         </div>
       </div>
 
-      <div className="mt-10 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
-        <Metric label="Playtime" value={`${player.playtimeHours.toLocaleString()}h`} />
-        <Metric label="Kills" value={player.kills.toLocaleString()} />
-        <Metric label="Deaths" value={player.deaths.toLocaleString()} />
-        <Metric label="K/D" value={(player.kills / Math.max(player.deaths, 1)).toFixed(2)} />
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Playtime" value={`${player.playtimeHours.toLocaleString()}h`} accent />
+        <StatCard label="Kills" value={player.kills.toLocaleString()} />
+        <StatCard label="Deaths" value={player.deaths.toLocaleString()} />
+        <StatCard label="K/D" value={(player.kills / Math.max(player.deaths, 1)).toFixed(2)} />
       </div>
 
-      <Divider className="my-10" soft />
-
-      <div className="grid gap-10 lg:grid-cols-2">
-        <div>
-          <Subheading>Profile</Subheading>
+      <div className="mt-10 grid gap-5 lg:grid-cols-2">
+        <Surface>
+          <SectionHeader title="Profile" />
           <DescriptionList className="mt-4">
             <DescriptionTerm>Country</DescriptionTerm>
             <DescriptionDetails>{player.country}</DescriptionDetails>
@@ -72,39 +74,30 @@ export default async function PlayerDetailPage({ params }: { params: { id: strin
             <DescriptionTerm>Team</DescriptionTerm>
             <DescriptionDetails>{player.team ?? 'Unaffiliated'}</DescriptionDetails>
           </DescriptionList>
-        </div>
+        </Surface>
 
-        <div>
-          <Subheading>Moderation history</Subheading>
+        <Surface>
+          <SectionHeader title="Moderation history" />
           {punishments.length === 0 ? (
-            <Text className="mt-4">No punishments on record. Clean slate.</Text>
+            <Text className="mt-4 text-[var(--apex-text-muted)]">No punishments on record. Clean slate.</Text>
           ) : (
             <ul className="mt-4 space-y-3">
               {punishments.map((p) => (
-                <li key={p.id} className="rounded-lg bg-zinc-950/2.5 p-4 dark:bg-white/2.5">
+                <li key={p.id} className="apex-panel rounded-lg p-4">
                   <div className="flex items-center justify-between gap-3">
                     <Badge color={p.type === 'ban' || p.type === 'tempban' ? 'pink' : p.type === 'mute' ? 'orange' : 'amber'}>
                       {p.type}
                     </Badge>
-                    <span className="text-xs text-zinc-500">{p.createdAt}</span>
+                    <span className="text-xs text-[var(--apex-text-faint)]">{p.createdAt}</span>
                   </div>
-                  <div className="mt-2 text-sm/6">{p.reason}</div>
-                  <div className="mt-1 text-xs text-zinc-500">by {p.staff}</div>
+                  <div className="mt-2 text-sm/6 text-[var(--apex-text)]">{p.reason}</div>
+                  <div className="mt-1 text-xs text-[var(--apex-text-muted)]">by {p.staff}</div>
                 </li>
               ))}
             </ul>
           )}
-        </div>
+        </Surface>
       </div>
     </>
-  )
-}
-
-function Metric({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-xl bg-zinc-950/2.5 px-4 py-4 dark:bg-white/2.5">
-      <div className="text-sm/6 text-zinc-500">{label}</div>
-      <div className="mt-1 text-2xl font-semibold tracking-tight">{value}</div>
-    </div>
   )
 }

@@ -1,9 +1,8 @@
 import { Button } from '@/components/button'
 import { Checkbox, CheckboxField } from '@/components/checkbox'
-import { Divider } from '@/components/divider'
 import { Description, Field, FieldGroup, Fieldset, Label, Legend } from '@/components/fieldset'
-import { Heading, Subheading } from '@/components/heading'
 import { Input } from '@/components/input'
+import { PageHeader, SectionHeader, Surface } from '@/components/page-header'
 import { Select } from '@/components/select'
 import { Text } from '@/components/text'
 import { Textarea } from '@/components/textarea'
@@ -14,14 +13,15 @@ export const metadata: Metadata = { title: 'Settings' }
 export default function SettingsPage() {
   return (
     <>
-      <Heading>Settings</Heading>
-      <Text className="mt-2">Network identity, HQ preferences, and integration toggles.</Text>
+      <PageHeader
+        eyebrow="Account"
+        title="Settings"
+        description="Network identity, HQ preferences, and integration toggles."
+      />
 
-      <Divider className="my-10" soft />
-
-      <form className="grid gap-10 lg:grid-cols-2">
-        <div>
-          <Subheading>Network</Subheading>
+      <form className="mt-8 grid gap-6 lg:grid-cols-2">
+        <Surface>
+          <SectionHeader title="Network" />
           <Fieldset className="mt-6">
             <Legend>Identity</Legend>
             <Text>Shown across HQ and linked surfaces.</Text>
@@ -48,10 +48,10 @@ export default function SettingsPage() {
               </Field>
             </FieldGroup>
           </Fieldset>
-        </div>
+        </Surface>
 
-        <div>
-          <Subheading>Headquarters</Subheading>
+        <Surface>
+          <SectionHeader title="Headquarters" />
           <Fieldset className="mt-6">
             <Legend>Operator preferences</Legend>
             <FieldGroup>
@@ -73,8 +73,9 @@ export default function SettingsPage() {
                 <Select name="landing">
                   <option value="/">Dashboard</option>
                   <option value="/players">Players</option>
-                  <option value="/moderation">Moderation</option>
-                  <option value="/website">Website editor</option>
+                  <option value="/punishments">Punishments</option>
+                  <option value="/tickets">Tickets</option>
+                  <option value="/board">Kanban</option>
                 </Select>
               </Field>
               <CheckboxField>
@@ -92,7 +93,7 @@ export default function SettingsPage() {
               </Field>
             </FieldGroup>
           </Fieldset>
-        </div>
+        </Surface>
 
         <div className="lg:col-span-2">
           <Button type="submit">Save settings</Button>

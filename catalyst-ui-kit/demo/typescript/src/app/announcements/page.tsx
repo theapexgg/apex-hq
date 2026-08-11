@@ -1,9 +1,8 @@
 import { Badge } from '@/components/badge'
 import { Button } from '@/components/button'
-import { Divider } from '@/components/divider'
 import { Field, FieldGroup, Fieldset, Label } from '@/components/fieldset'
-import { Heading, Subheading } from '@/components/heading'
 import { Input } from '@/components/input'
+import { PageHeader, SectionHeader } from '@/components/page-header'
 import { Select } from '@/components/select'
 import { Text } from '@/components/text'
 import { Textarea } from '@/components/textarea'
@@ -17,19 +16,17 @@ export default async function AnnouncementsPage() {
 
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <Heading>Announcements</Heading>
-          <Text className="mt-2">Push messages to website, in-game, Discord — or all channels at once.</Text>
-        </div>
-        <Button>Publish now</Button>
-      </div>
+      <PageHeader
+        eyebrow="Content"
+        title="Announcements"
+        description="Push messages to website, in-game, Discord — or all channels at once."
+        actions={<Button>Publish now</Button>}
+      />
 
-      <div className="mt-10 grid gap-10 xl:grid-cols-5">
+      <div className="mt-8 grid gap-6 xl:grid-cols-5">
         <div className="xl:col-span-2">
-          <Subheading>Compose</Subheading>
-          <Divider className="my-4" soft />
-          <form className="space-y-6">
+          <SectionHeader title="Compose" className="mb-4" />
+          <form className="apex-panel space-y-6 rounded-xl p-5">
             <Fieldset>
               <FieldGroup>
                 <Field>
@@ -74,10 +71,10 @@ export default async function AnnouncementsPage() {
         </div>
 
         <div className="xl:col-span-3">
-          <Subheading>Queue & history</Subheading>
-          <ul className="mt-4 space-y-4">
+          <SectionHeader title="Queue & history" className="mb-4" />
+          <ul className="space-y-3">
             {announcements.map((item) => (
-              <li key={item.id} className="rounded-xl bg-zinc-950/2.5 p-5 dark:bg-white/2.5">
+              <li key={item.id} className="apex-panel rounded-xl p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge
@@ -98,12 +95,14 @@ export default async function AnnouncementsPage() {
                     </Badge>
                     <Badge color="zinc">{item.channel}</Badge>
                   </div>
-                  <span className="text-xs text-zinc-500">{item.createdAt}</span>
+                  <span className="text-xs text-[var(--apex-text-faint)]">{item.createdAt}</span>
                 </div>
-                <div className="mt-3 text-lg/7 font-semibold">{item.title}</div>
-                <Text className="mt-2">{item.body}</Text>
+                <div className="mt-3 font-head text-lg uppercase tracking-wide text-[var(--apex-text)]">
+                  {item.title}
+                </div>
+                <Text className="mt-2 text-[var(--apex-text-muted)]">{item.body}</Text>
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                  <span className="text-xs text-zinc-500">
+                  <span className="text-xs text-[var(--apex-text-faint)]">
                     by {item.author}
                     {item.publishAt ? ` · publish ${item.publishAt}` : ''}
                     {item.expiresAt ? ` · expires ${item.expiresAt}` : ''}

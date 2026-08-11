@@ -1,5 +1,4 @@
 import { Badge } from '@/components/badge'
-import { Divider } from '@/components/divider'
 import clsx from 'clsx'
 
 export function Stat({
@@ -16,20 +15,24 @@ export function Stat({
   accent?: boolean
 }) {
   return (
-    <div className={clsx(accent && 'rounded-xl bg-zinc-950 px-4 py-1 text-white dark:bg-white dark:text-zinc-950')}>
-      <Divider soft={!accent} className={clsx(accent && 'border-white/20 dark:border-zinc-950/20')} />
-      <div className={clsx('mt-6 text-lg/6 font-medium sm:text-sm/6', accent && 'text-white/80 dark:text-zinc-950/70')}>
-        {title}
+    <div
+      className={clsx(
+        'apex-panel rounded-xl px-4 py-4',
+        accent && 'ring-1 ring-[var(--apex-line-strong)]'
+      )}
+    >
+      <div className="font-head text-xs uppercase tracking-[0.14em] text-[var(--apex-text-muted)]">{title}</div>
+      <div className="mt-2 font-display text-3xl tracking-wide text-[var(--apex-text)] sm:text-2xl">
+        {value}
       </div>
-      <div className="mt-3 text-3xl/8 font-semibold tracking-tight sm:text-2xl/8">{value}</div>
       {(change || hint) && (
-        <div className="mt-3 text-sm/6 sm:text-xs/6">
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-sm sm:text-xs">
           {change && (
-            <Badge color={change.startsWith('+') ? 'lime' : change.startsWith('-') ? 'pink' : 'zinc'}>{change}</Badge>
-          )}{' '}
-          {hint && (
-            <span className={clsx(accent ? 'text-white/60 dark:text-zinc-950/55' : 'text-zinc-500')}>{hint}</span>
+            <Badge color={change.startsWith('+') ? 'lime' : change.startsWith('-') ? 'pink' : 'zinc'}>
+              {change}
+            </Badge>
           )}
+          {hint && <span className="text-[var(--apex-text-faint)]">{hint}</span>}
         </div>
       )}
     </div>

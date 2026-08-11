@@ -1,5 +1,5 @@
 import { LoginForm } from '@/app/login/login-form'
-import { clearSessionCookie, getSessionUser, isStaffUser } from '@/lib/apex-auth'
+import { clearSessionCookie, getSessionUser, isLocalAuthBypass, isStaffUser } from '@/lib/apex-auth'
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
@@ -8,6 +8,10 @@ export const metadata: Metadata = { title: 'Login' }
 export const dynamic = 'force-dynamic'
 
 export default async function LoginPage() {
+  if (isLocalAuthBypass()) {
+    redirect('/')
+  }
+
   const user = await getSessionUser()
   if (isStaffUser(user)) {
     redirect('/')

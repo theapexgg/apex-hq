@@ -39,82 +39,16 @@ export type Announcement = {
   priority: 'low' | 'normal' | 'high' | 'critical'
 }
 
-export type VoteSite = {
-  id: string
-  name: string
-  url: string
-  reward: string
-  cooldownHours: number
-  enabled: boolean
-  votesToday: number
-  votesWeek: number
-  votesMonth: number
-}
-
-export type NewsPost = {
-  id: string
-  slug: string
-  title: string
-  excerpt: string
-  body: string
-  status: 'draft' | 'published' | 'archived'
-  publishedAt?: string
-  updatedAt: string
-  author: string
-  featured: boolean
-}
-
-export type WebsiteSection = {
-  id: string
-  key: string
-  label: string
-  content: string
-  type: 'text' | 'markdown' | 'html' | 'link'
-}
-
 export type Punishment = {
   id: string
   player: string
   type: 'ban' | 'mute' | 'warn' | 'kick' | 'tempban'
   reason: string
+  evidence?: string
   staff: string
   createdAt: string
   expiresAt?: string
   active: boolean
-}
-
-export type Team = {
-  id: string
-  name: string
-  tag: string
-  leader: string
-  members: number
-  kills: number
-  wins: number
-  createdAt: string
-  status: 'active' | 'disbanded' | 'frozen'
-}
-
-export type Season = {
-  id: string
-  name: string
-  status: 'upcoming' | 'active' | 'ended'
-  startsAt: string
-  endsAt: string
-  prizePool: string
-  participants: number
-}
-
-export type Sprint = {
-  id: string
-  name: string
-  week: number
-  prize: string
-  status: 'upcoming' | 'live' | 'ended'
-  startsAt: string
-  endsAt: string
-  leader: string
-  leaderKills: number
 }
 
 export type StoreOrder = {
@@ -137,6 +71,79 @@ export type ServerNode = {
   mspt: number
   uptime: string
   version: string
+}
+
+export type Rule = {
+  id: string
+  title: string
+  body: string
+  order: number
+}
+
+export type RuleSection = {
+  id: string
+  title: string
+  status: 'draft' | 'live'
+  order: number
+  rules: Rule[]
+}
+
+export type KanbanLabel = 'bug' | 'content' | 'infra' | 'mod' | 'ops'
+export type KanbanPriority = 'low' | 'medium' | 'high' | 'urgent'
+export type KanbanColumnId = 'backlog' | 'in_progress' | 'review' | 'done'
+
+export type KanbanCard = {
+  id: string
+  title: string
+  description?: string
+  column: KanbanColumnId
+  assignee: string
+  labels: KanbanLabel[]
+  priority: KanbanPriority
+  order: number
+}
+
+export type TodoBucket = 'today' | 'week' | 'later'
+
+export type TodoItem = {
+  id: string
+  title: string
+  done: boolean
+  bucket: TodoBucket
+  priority: KanbanPriority
+  assignee: string
+  due?: string
+  shared: boolean
+}
+
+export type TicketSource = 'discord' | 'website'
+export type TicketStatus = 'open' | 'waiting' | 'closed'
+export type TicketType = 'support' | 'report' | 'unban' | 'store'
+
+export type Ticket = {
+  id: string
+  subject: string
+  player: string
+  source: TicketSource
+  type: TicketType
+  status: TicketStatus
+  assignee?: string
+  createdAt: string
+  updatedAt: string
+  linkedPunishmentId?: string
+  transcript: { author: string; at: string; body: string }[]
+}
+
+export type HqNotificationKind = 'tebex' | 'mod' | 'ticket' | 'server' | 'announce'
+
+export type HqNotification = {
+  id: string
+  kind: HqNotificationKind
+  title: string
+  body: string
+  href?: string
+  createdAt: string
+  read: boolean
 }
 
 export async function getDashboardStats() {
@@ -165,13 +172,14 @@ export async function getDashboardStats() {
     averageDailyPlayersChange: '+2.7%',
     averageSessionLength: '48m',
     averageSessionLengthChange: '-1.2%',
-    uniqueVotersToday: 1892,
     storeRevenueToday: '$1,248.00',
     storeRevenueTodayChange: '+22.0%',
     bansActive: 184,
     mutesActive: 42,
     ticketsOpen: 17,
     staffOnDuty: 9,
+    todosDueToday: 4,
+    kanbanInProgress: 6,
   }
 }
 
@@ -398,7 +406,7 @@ export async function getAnnouncements(): Promise<Announcement[]> {
       body: 'Season 3 goes live Friday, August 21. Wipe schedule, new kits, and prize pool details inside.',
       channel: 'all',
       status: 'live',
-      author: 'atomisfat',
+      author: 'MIXTRAY',
       createdAt: 'Aug 8, 2026',
       publishAt: 'Aug 8, 2026',
       priority: 'critical',
@@ -409,7 +417,7 @@ export async function getAnnouncements(): Promise<Announcement[]> {
       body: 'Clans have been renamed to Teams across the network. Existing clan data is preserved.',
       channel: 'website',
       status: 'live',
-      author: 'ApexAdmin',
+      author: 'Tommmy',
       createdAt: 'Aug 5, 2026',
       priority: 'high',
     },
@@ -419,7 +427,7 @@ export async function getAnnouncements(): Promise<Announcement[]> {
       body: 'This week’s sprint is live. Top killer takes $150. Track standings in-game with /sprint.',
       channel: 'ingame',
       status: 'live',
-      author: 'ModMaven',
+      author: 'Eyetai',
       createdAt: 'Aug 10, 2026',
       expiresAt: 'Aug 17, 2026',
       priority: 'high',
@@ -430,195 +438,11 @@ export async function getAnnouncements(): Promise<Announcement[]> {
       body: 'Proxy restart planned Tuesday 3:00 AM EST. Draft only — not published.',
       channel: 'discord',
       status: 'draft',
-      author: 'ApexAdmin',
+      author: 'Naiolix',
       createdAt: 'Aug 10, 2026',
       priority: 'normal',
     },
-    {
-      id: 'a5',
-      title: 'Holiday double XP',
-      body: 'Double XP event scheduled for Labor Day weekend.',
-      channel: 'all',
-      status: 'scheduled',
-      author: 'ClipMaster',
-      createdAt: 'Aug 9, 2026',
-      publishAt: 'Aug 29, 2026',
-      priority: 'normal',
-    },
   ]
-}
-
-export async function getVoteSites(): Promise<VoteSite[]> {
-  return [
-    {
-      id: 'v1',
-      name: 'Minecraft-MP',
-      url: 'https://minecraft-mp.com/server/apex',
-      reward: '1x Vote Key + 500 coins',
-      cooldownHours: 24,
-      enabled: true,
-      votesToday: 842,
-      votesWeek: 5120,
-      votesMonth: 19840,
-    },
-    {
-      id: 'v2',
-      name: 'Planet Minecraft',
-      url: 'https://www.planetminecraft.com/server/the-apex',
-      reward: '1x Vote Key + 500 coins',
-      cooldownHours: 24,
-      enabled: true,
-      votesToday: 611,
-      votesWeek: 3890,
-      votesMonth: 14220,
-    },
-    {
-      id: 'v3',
-      name: 'MinecraftServers.org',
-      url: 'https://minecraftservers.org/server/apex',
-      reward: '1x Vote Key + 250 coins',
-      cooldownHours: 24,
-      enabled: true,
-      votesToday: 439,
-      votesWeek: 2740,
-      votesMonth: 10110,
-    },
-    {
-      id: 'v4',
-      name: 'TopG',
-      url: 'https://topg.org/minecraft-servers/server-apex',
-      reward: '1x Vote Crate',
-      cooldownHours: 12,
-      enabled: false,
-      votesToday: 0,
-      votesWeek: 120,
-      votesMonth: 880,
-    },
-  ]
-}
-
-export async function getNewsPosts(): Promise<NewsPost[]> {
-  return [
-    {
-      id: 'n1',
-      slug: 'season-3-launch',
-      title: 'Season 3 Launches Friday, August 21',
-      excerpt: 'New kits, Team rebrand carryover, bigger weekly prizes.',
-      body: `# Season 3\n\nCompetitive KitPvP resets Friday, August 21.\n\n- Full ladder wipe\n- Teams replace Clans\n- Weekly sprints stay at $150\n\nJoin at **play.theapex.gg**.`,
-      status: 'published',
-      publishedAt: 'Aug 8, 2026',
-      updatedAt: 'Aug 9, 2026',
-      author: 'atomisfat',
-      featured: true,
-    },
-    {
-      id: 'n2',
-      slug: 'clans-renamed-to-teams',
-      title: 'Clans Renamed to Teams',
-      excerpt: 'Same system, clearer identity for Season 3.',
-      body: `Clans are now Teams. Tags, rosters, and stats transfer automatically.`,
-      status: 'published',
-      publishedAt: 'Aug 5, 2026',
-      updatedAt: 'Aug 5, 2026',
-      author: 'ApexAdmin',
-      featured: true,
-    },
-    {
-      id: 'n3',
-      slug: 'kill-payouts-removed',
-      title: 'Individual Kill Payouts Removed',
-      excerpt: 'Economy rebalance ahead of Season 3.',
-      body: `Individual kill payouts are removed. Rewards shift to sprints, events, and store promotions.`,
-      status: 'published',
-      publishedAt: 'Aug 4, 2026',
-      updatedAt: 'Aug 4, 2026',
-      author: 'ApexAdmin',
-      featured: true,
-    },
-    {
-      id: 'n4',
-      slug: 'weekly-sprints',
-      title: 'Weekly Sprints: $150 On The Line Every Week',
-      excerpt: 'Top fragger each week takes cash.',
-      body: `Every week, $150 goes to the player with the most sprint kills.`,
-      status: 'published',
-      publishedAt: 'Aug 3, 2026',
-      updatedAt: 'Aug 3, 2026',
-      author: 'ClipMaster',
-      featured: true,
-    },
-    {
-      id: 'n5',
-      slug: 'kit-rework-draft',
-      title: 'Kit Rework Notes (Draft)',
-      excerpt: 'Internal draft — not live on theapex.gg yet.',
-      body: `Draft notes for Archer / Tank / Chemist tuning.`,
-      status: 'draft',
-      updatedAt: 'Aug 10, 2026',
-      author: 'ApexAdmin',
-      featured: false,
-    },
-  ]
-}
-
-export async function getWebsiteContent(): Promise<{
-  hero: { headline: string; subheadline: string; cta: string; joinIp: string }
-  sections: WebsiteSection[]
-  navLinks: { label: string; href: string; enabled: boolean }[]
-}> {
-  return {
-    hero: {
-      headline: 'THE APEX',
-      subheadline: 'Competitive KitPvP. Join at play.theapex.gg.',
-      cta: 'Play Now',
-      joinIp: 'play.theapex.gg',
-    },
-    sections: [
-      {
-        id: 'w1',
-        key: 'seo_title',
-        label: 'SEO Title',
-        content: 'THE APEX — Competitive KitPvP',
-        type: 'text',
-      },
-      {
-        id: 'w2',
-        key: 'seo_description',
-        label: 'SEO Description',
-        content: 'Competitive KitPvP on the APEX Network. Join at play.theapex.gg.',
-        type: 'text',
-      },
-      {
-        id: 'w3',
-        key: 'discord_invite',
-        label: 'Discord Invite',
-        content: 'https://discord.gg/theapex',
-        type: 'link',
-      },
-      {
-        id: 'w4',
-        key: 'store_url',
-        label: 'Store URL',
-        content: 'https://store.theapex.gg',
-        type: 'link',
-      },
-      {
-        id: 'w5',
-        key: 'footer_blurb',
-        label: 'Footer Blurb',
-        content: 'APEX Network — Competitive KitPvP since Season 1.',
-        type: 'markdown',
-      },
-    ],
-    navLinks: [
-      { label: 'News', href: '/news', enabled: true },
-      { label: 'Store', href: 'https://store.theapex.gg', enabled: true },
-      { label: 'Vote', href: '/vote', enabled: true },
-      { label: 'Discord', href: 'https://discord.gg/theapex', enabled: true },
-      { label: 'Rules', href: '/rules', enabled: true },
-      { label: 'Leaderboards', href: '/leaderboards', enabled: false },
-    ],
-  }
 }
 
 export async function getPunishments(): Promise<Punishment[]> {
@@ -628,7 +452,8 @@ export async function getPunishments(): Promise<Punishment[]> {
       player: 'Haxor420',
       type: 'ban',
       reason: 'Unfair advantage / KillAura',
-      staff: 'ModMaven',
+      evidence: 'AC screenshot + staff spectate clip',
+      staff: 'Eyetai',
       createdAt: 'Aug 10, 2026 · 2:14 PM',
       active: true,
     },
@@ -637,7 +462,8 @@ export async function getPunishments(): Promise<Punishment[]> {
       player: 'ToxicTom',
       type: 'mute',
       reason: 'Harassment in public chat',
-      staff: 'HelpfulHazel',
+      evidence: 'Chat logs #general 11:00–11:02',
+      staff: 'ResetTab',
       createdAt: 'Aug 10, 2026 · 11:02 AM',
       expiresAt: 'Aug 11, 2026 · 11:02 AM',
       active: true,
@@ -647,7 +473,7 @@ export async function getPunishments(): Promise<Punishment[]> {
       player: 'SpawnCamp3r',
       type: 'warn',
       reason: 'Excessive spawn camping (1st notice)',
-      staff: 'HelpfulHazel',
+      staff: 'Eyetai',
       createdAt: 'Aug 9, 2026 · 9:40 PM',
       active: true,
     },
@@ -656,7 +482,8 @@ export async function getPunishments(): Promise<Punishment[]> {
       player: 'AltFarmer12',
       type: 'tempban',
       reason: 'Alt abuse / economy',
-      staff: 'ApexAdmin',
+      evidence: 'Shared IP with banned account AltFarmer11',
+      staff: 'Tommmy',
       createdAt: 'Aug 8, 2026 · 4:20 PM',
       expiresAt: 'Aug 15, 2026 · 4:20 PM',
       active: true,
@@ -666,128 +493,28 @@ export async function getPunishments(): Promise<Punishment[]> {
       player: 'OldCheater',
       type: 'ban',
       reason: 'Appeal accepted — unbanned',
-      staff: 'atomisfat',
+      staff: 'MIXTRAY',
       createdAt: 'Jul 2, 2026',
       active: false,
     },
-  ]
-}
-
-export async function getTeams(): Promise<Team[]> {
-  return [
     {
-      id: 't1',
-      name: 'Vanguard',
-      tag: 'VAN',
-      leader: 'NightbladeX',
-      members: 12,
-      kills: 240_112,
-      wins: 4201,
-      createdAt: 'Jan 2025',
-      status: 'active',
+      id: 'p6',
+      player: 'SpamBot99',
+      type: 'kick',
+      reason: 'Advertising Discord invite in lobby',
+      staff: 'Eyetai',
+      createdAt: 'Aug 11, 2026 · 9:12 AM',
+      active: false,
     },
     {
-      id: 't2',
-      name: 'Frostbite',
-      tag: 'FRST',
-      leader: 'FrostPvP',
-      members: 9,
-      kills: 188_440,
-      wins: 3102,
-      createdAt: 'Mar 2025',
-      status: 'active',
-    },
-    {
-      id: 't3',
-      name: 'Nova',
-      tag: 'NOVA',
-      leader: 'KitQueen',
-      members: 14,
-      kills: 201_880,
-      wins: 2890,
-      createdAt: 'Feb 2025',
-      status: 'active',
-    },
-    {
-      id: 't4',
-      name: 'SoupSquad',
-      tag: 'SOUP',
-      leader: 'SoupGod99',
-      members: 5,
-      kills: 44_201,
-      wins: 512,
-      createdAt: 'Jun 2025',
-      status: 'frozen',
-    },
-  ]
-}
-
-export async function getSeasons(): Promise<Season[]> {
-  return [
-    {
-      id: 'sz3',
-      name: 'Season 3',
-      status: 'upcoming',
-      startsAt: 'Aug 21, 2026',
-      endsAt: 'Nov 21, 2026',
-      prizePool: '$2,500+',
-      participants: 0,
-    },
-    {
-      id: 'sz2',
-      name: 'Season 2',
-      status: 'active',
-      startsAt: 'May 12, 2026',
-      endsAt: 'Aug 20, 2026',
-      prizePool: '$1,800',
-      participants: 18420,
-    },
-    {
-      id: 'sz1',
-      name: 'Season 1',
-      status: 'ended',
-      startsAt: 'Jan 10, 2026',
-      endsAt: 'May 11, 2026',
-      prizePool: '$1,200',
-      participants: 22104,
-    },
-  ]
-}
-
-export async function getSprints(): Promise<Sprint[]> {
-  return [
-    {
-      id: 'sp12',
-      name: 'Weekly Sprint #12',
-      week: 12,
-      prize: '$150',
-      status: 'live',
-      startsAt: 'Aug 10, 2026',
-      endsAt: 'Aug 17, 2026',
-      leader: 'NightbladeX',
-      leaderKills: 847,
-    },
-    {
-      id: 'sp11',
-      name: 'Weekly Sprint #11',
-      week: 11,
-      prize: '$150',
-      status: 'ended',
-      startsAt: 'Aug 3, 2026',
-      endsAt: 'Aug 10, 2026',
-      leader: 'ApexLegend_',
-      leaderKills: 912,
-    },
-    {
-      id: 'sp13',
-      name: 'Weekly Sprint #13',
-      week: 13,
-      prize: '$150',
-      status: 'upcoming',
-      startsAt: 'Aug 17, 2026',
-      endsAt: 'Aug 24, 2026',
-      leader: '—',
-      leaderKills: 0,
+      id: 'p7',
+      player: 'RageQuitter',
+      type: 'mute',
+      reason: 'Toxicity after loss streak',
+      staff: 'ResetTab',
+      createdAt: 'Aug 7, 2026 · 8:00 PM',
+      expiresAt: 'Aug 8, 2026 · 8:00 PM',
+      active: false,
     },
   ]
 }
@@ -817,22 +544,6 @@ export async function getStoreOrders(): Promise<StoreOrder[]> {
       amount: '$14.99',
       status: 'pending',
       date: 'Aug 10, 2026 · 3:44 PM',
-    },
-    {
-      id: 'o9004',
-      player: 'CrystalEdge',
-      product: 'Kill Effect Pack',
-      amount: '$4.99',
-      status: 'completed',
-      date: 'Aug 9, 2026 · 11:20 PM',
-    },
-    {
-      id: 'o9005',
-      player: 'AltFarmer12',
-      product: 'VIP Rank (30d)',
-      amount: '$7.99',
-      status: 'refunded',
-      date: 'Aug 8, 2026 · 2:10 PM',
     },
   ]
 }
@@ -917,12 +628,377 @@ export async function getServers(): Promise<ServerNode[]> {
 export async function getRecentActivity() {
   return [
     { id: 'r1', time: '2m ago', text: 'NightbladeX reached 89,000 kills', tone: 'stat' as const },
-    { id: 'r2', time: '6m ago', text: 'ModMaven banned Haxor420 for KillAura', tone: 'mod' as const },
+    { id: 'r2', time: '6m ago', text: 'Eyetai banned Haxor420 for KillAura', tone: 'mod' as const },
     { id: 'r3', time: '12m ago', text: 'KitQueen purchased Apex+ Rank', tone: 'store' as const },
-    { id: 'r4', time: '18m ago', text: '312 new players joined today (milestone)', tone: 'growth' as const },
+    { id: 'r4', time: '18m ago', text: '312 new players joined today', tone: 'growth' as const },
     { id: 'r5', time: '24m ago', text: 'Announcement published: Weekly Sprint — $150', tone: 'announce' as const },
     { id: 'r6', time: '41m ago', text: 'Practice-1 entered maintenance', tone: 'server' as const },
-    { id: 'r7', time: '1h ago', text: 'Vanguard took #1 on team leaderboard', tone: 'stat' as const },
+    { id: 'r7', time: '1h ago', text: 'Discord ticket #482 opened by ToxicTom', tone: 'ticket' as const },
     { id: 'r8', time: '2h ago', text: 'newplayer_88 registered from US', tone: 'growth' as const },
+  ]
+}
+
+export async function getRuleSections(): Promise<RuleSection[]> {
+  return [
+    {
+      id: 'rs1',
+      title: 'General',
+      status: 'live',
+      order: 0,
+      rules: [
+        {
+          id: 'r-g1',
+          title: 'Respect staff and players',
+          body: 'Harassment, hate speech, and targeted toxicity are not allowed. Treat the community like a competitive lobby, not a dumping ground.',
+          order: 0,
+        },
+        {
+          id: 'r-g2',
+          title: 'No advertising',
+          body: 'Do not promote other servers, Discord invites, or external stores without staff approval.',
+          order: 1,
+        },
+      ],
+    },
+    {
+      id: 'rs2',
+      title: 'Chat',
+      status: 'live',
+      order: 1,
+      rules: [
+        {
+          id: 'r-c1',
+          title: 'No spam or caps abuse',
+          body: 'Repeated messages, flood bots, and excessive caps will result in mute escalations.',
+          order: 0,
+        },
+        {
+          id: 'r-c2',
+          title: 'English in public channels',
+          body: 'Public lobby / global chat is English-first so staff can moderate. Party chat may use any language.',
+          order: 1,
+        },
+      ],
+    },
+    {
+      id: 'rs3',
+      title: 'Combat',
+      status: 'live',
+      order: 2,
+      rules: [
+        {
+          id: 'r-k1',
+          title: 'No unfair advantages',
+          body: 'Cheats, macros that automate PvP, and modified clients that alter combat are permanent-ban territory.',
+          order: 0,
+        },
+        {
+          id: 'r-k2',
+          title: 'No cross-teaming abuse',
+          body: 'Teaming outside of Teams / allowed game modes to grief solo players is punishable.',
+          order: 1,
+        },
+      ],
+    },
+    {
+      id: 'rs4',
+      title: 'Trading & Economy',
+      status: 'draft',
+      order: 3,
+      rules: [
+        {
+          id: 'r-t1',
+          title: 'No real-money trades off-store',
+          body: 'Ranks, coins, and cosmetics must go through store.theapex.gg. Off-platform RMT is a ban.',
+          order: 0,
+        },
+      ],
+    },
+    {
+      id: 'rs5',
+      title: 'Appeals',
+      status: 'live',
+      order: 4,
+      rules: [
+        {
+          id: 'r-a1',
+          title: 'How to appeal',
+          body: 'Open a Discord ticket with your IGN, punishment ID if known, and a short explanation. Do not spam staff DMs.',
+          order: 0,
+        },
+      ],
+    },
+  ]
+}
+
+export async function getKanbanCards(): Promise<KanbanCard[]> {
+  return [
+    {
+      id: 'k1',
+      title: 'Fix kit selector lag on KitPvP-1',
+      description: 'Players report 1–2s hitch when opening /kit during peak.',
+      column: 'in_progress',
+      assignee: 'Naiolix',
+      labels: ['bug', 'infra'],
+      priority: 'high',
+      order: 0,
+    },
+    {
+      id: 'k2',
+      title: 'Season 3 rules draft review',
+      description: 'Legal + combat sections need Owner pass.',
+      column: 'review',
+      assignee: 'MIXTRAY',
+      labels: ['content', 'mod'],
+      priority: 'urgent',
+      order: 0,
+    },
+    {
+      id: 'k3',
+      title: 'Tebex webhook → HQ notifications',
+      column: 'done',
+      assignee: 'SystemLink',
+      labels: ['ops', 'infra'],
+      priority: 'medium',
+      order: 0,
+    },
+    {
+      id: 'k4',
+      title: 'Staff onboarding checklist refresh',
+      column: 'backlog',
+      assignee: 'ResetTab',
+      labels: ['ops', 'content'],
+      priority: 'low',
+      order: 0,
+    },
+    {
+      id: 'k5',
+      title: 'Mute escalation automations',
+      description: '3rd mute in 7d → tempban suggestion in HQ.',
+      column: 'backlog',
+      assignee: 'Eyetai',
+      labels: ['mod'],
+      priority: 'medium',
+      order: 1,
+    },
+    {
+      id: 'k6',
+      title: 'Practice-1 maintenance window',
+      column: 'in_progress',
+      assignee: 'Tommmy',
+      labels: ['infra'],
+      priority: 'high',
+      order: 1,
+    },
+    {
+      id: 'k7',
+      title: 'Discord ticket categories cleanup',
+      column: 'review',
+      assignee: 'ResetTab',
+      labels: ['ops'],
+      priority: 'medium',
+      order: 1,
+    },
+  ]
+}
+
+export async function getTodos(): Promise<TodoItem[]> {
+  return [
+    {
+      id: 'td1',
+      title: 'Review 3 open unban appeals',
+      done: false,
+      bucket: 'today',
+      priority: 'high',
+      assignee: 'Eyetai',
+      due: 'Today · 6 PM',
+      shared: true,
+    },
+    {
+      id: 'td2',
+      title: 'Post Season 3 Discord announcement',
+      done: false,
+      bucket: 'today',
+      priority: 'urgent',
+      assignee: 'MIXTRAY',
+      due: 'Today · 4 PM',
+      shared: true,
+    },
+    {
+      id: 'td3',
+      title: 'Check Tebex webhook secret in prod',
+      done: true,
+      bucket: 'today',
+      priority: 'medium',
+      assignee: 'SystemLink',
+      shared: false,
+    },
+    {
+      id: 'td4',
+      title: 'Rotate Practice-1 after kit patch',
+      done: false,
+      bucket: 'week',
+      priority: 'high',
+      assignee: 'Naiolix',
+      due: 'Wed',
+      shared: true,
+    },
+    {
+      id: 'td5',
+      title: 'Update staff duty schedule',
+      done: false,
+      bucket: 'week',
+      priority: 'medium',
+      assignee: 'ResetTab',
+      due: 'Fri',
+      shared: true,
+    },
+    {
+      id: 'td6',
+      title: 'Archive expired mutes older than 90d',
+      done: false,
+      bucket: 'later',
+      priority: 'low',
+      assignee: 'Eyetai',
+      shared: false,
+    },
+  ]
+}
+
+export async function getTickets(): Promise<Ticket[]> {
+  return [
+    {
+      id: 't482',
+      subject: 'Unban appeal — Haxor420',
+      player: 'Haxor420',
+      source: 'discord',
+      type: 'unban',
+      status: 'open',
+      assignee: 'Eyetai',
+      createdAt: 'Aug 11, 2026 · 10:02 AM',
+      updatedAt: '12m ago',
+      linkedPunishmentId: 'p1',
+      transcript: [
+        { author: 'Haxor420', at: '10:02', body: 'I was not cheating, please review the clip.' },
+        { author: 'Ticket Bot', at: '10:02', body: 'Linked punishment p1 · permanent ban.' },
+        { author: 'Eyetai', at: '10:18', body: 'Pulling anticheat logs — sit tight.' },
+      ],
+    },
+    {
+      id: 't481',
+      subject: 'Store rank missing after payment',
+      player: 'SoupGod99',
+      source: 'discord',
+      type: 'store',
+      status: 'waiting',
+      assignee: 'ResetTab',
+      createdAt: 'Aug 11, 2026 · 9:40 AM',
+      updatedAt: '28m ago',
+      transcript: [
+        { author: 'SoupGod99', at: '09:40', body: 'Paid for Elite 30d, still Default in lobby.' },
+        { author: 'ResetTab', at: '09:55', body: 'Checking Tebex payment o9003 — pending on store side.' },
+      ],
+    },
+    {
+      id: 't480',
+      subject: 'Report: teaming on KitPvP-2',
+      player: 'FrostPvP',
+      source: 'discord',
+      type: 'report',
+      status: 'open',
+      createdAt: 'Aug 11, 2026 · 8:15 AM',
+      updatedAt: '1h ago',
+      transcript: [
+        { author: 'FrostPvP', at: '08:15', body: 'Two defaults focusing solos at mid — clips attached.' },
+      ],
+    },
+    {
+      id: 't479',
+      subject: 'Ban appeal form — AltFarmer12',
+      player: 'AltFarmer12',
+      source: 'website',
+      type: 'unban',
+      status: 'open',
+      createdAt: 'Aug 10, 2026 · 7:22 PM',
+      updatedAt: '4h ago',
+      linkedPunishmentId: 'p4',
+      transcript: [
+        { author: 'AltFarmer12', at: '19:22', body: 'Submitted via theapex.gg appeal form. Shared IP was my brother.' },
+      ],
+    },
+    {
+      id: 't478',
+      subject: 'How do Teams work in S3?',
+      player: 'newplayer_88',
+      source: 'discord',
+      type: 'support',
+      status: 'closed',
+      assignee: 'ResetTab',
+      createdAt: 'Aug 10, 2026 · 3:00 PM',
+      updatedAt: 'Yesterday',
+      transcript: [
+        { author: 'newplayer_88', at: '15:00', body: 'Are clans gone?' },
+        { author: 'ResetTab', at: '15:04', body: 'Renamed to Teams — same system. Closing as answered.' },
+      ],
+    },
+  ]
+}
+
+export async function getHqNotifications(): Promise<HqNotification[]> {
+  return [
+    {
+      id: 'n1',
+      kind: 'tebex',
+      title: 'Payment completed',
+      body: 'KitQueen purchased Apex+ Rank (Lifetime)',
+      href: '/store',
+      createdAt: '12m ago',
+      read: false,
+    },
+    {
+      id: 'n2',
+      kind: 'ticket',
+      title: 'New Discord ticket',
+      body: '#482 Unban appeal — Haxor420',
+      href: '/tickets',
+      createdAt: '18m ago',
+      read: false,
+    },
+    {
+      id: 'n3',
+      kind: 'mod',
+      title: 'Ban issued',
+      body: 'Eyetai banned Haxor420 · KillAura',
+      href: '/punishments',
+      createdAt: '1h ago',
+      read: false,
+    },
+    {
+      id: 'n4',
+      kind: 'tebex',
+      title: 'Webhook validated',
+      body: 'Tebex endpoint validation.webhook succeeded',
+      href: '/store',
+      createdAt: '2h ago',
+      read: true,
+    },
+    {
+      id: 'n5',
+      kind: 'server',
+      title: 'Node maintenance',
+      body: 'Practice-1 entered maintenance',
+      href: '/servers',
+      createdAt: '3h ago',
+      read: true,
+    },
+    {
+      id: 'n6',
+      kind: 'announce',
+      title: 'Announcement live',
+      body: 'Weekly Sprint — $150 published in-game',
+      href: '/announcements',
+      createdAt: '5h ago',
+      read: true,
+    },
   ]
 }

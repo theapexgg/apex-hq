@@ -10,6 +10,26 @@ export type ApexUser = StaffCandidate & {
   [key: string]: unknown
 }
 
+/** Local `next dev` only — never active in production builds. */
+export function isLocalAuthBypass() {
+  if (process.env.NODE_ENV === 'production') return false
+  if (process.env.HQ_AUTH_BYPASS === '0') return false
+  return true
+}
+
+export function localDevUser(): ApexUser {
+  return {
+    ign: 'MIXTRAY',
+    username: 'MIXTRAY',
+    name: 'Local Dev',
+    role: 'Owner',
+    staff: true,
+    isStaff: true,
+    discordUsername: 'local-dev',
+    uuid: 'local-dev-bypass',
+  }
+}
+
 export function getHqOrigin(request?: Request) {
   if (process.env.HQ_PUBLIC_URL) return process.env.HQ_PUBLIC_URL.replace(/\/$/, '')
   if (request) {
@@ -109,6 +129,7 @@ export async function getUserFromJar(jar: string | null): Promise<ApexUser | nul
 }
 
 export async function getSessionUser(): Promise<ApexUser | null> {
+  if (isLocalAuthBypass()) return localDevUser()
   return getUserFromJar(await readSessionJar())
 }
 
@@ -116,6 +137,10 @@ export { isStaffUser }
 
 /** Establish HQ session only for verified staff. Revokes otherwise. */
 export async function establishStaffSession(jar: string | null, fallbackIdentity?: StaffCandidate) {
+  if (isLocalAuthBypass()) {
+    return { ok: true as const, user: localDevUser() }
+  }
+
   if (!jar) {
     return { ok: false as const, status: 401 as const, error: 'no_session' }
   }
@@ -130,6 +155,8 @@ export async function establishStaffSession(jar: string | null, fallbackIdentity
 }
 
 export async function requireStaffUser(): Promise<ApexUser> {
+  if (isLocalAuthBypass()) return localDevUser()
+
   const { redirect } = await import('next/navigation')
   const user = await getSessionUser()
   if (!isStaffUser(user)) {

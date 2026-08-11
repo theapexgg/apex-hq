@@ -11,6 +11,7 @@ import {
   DropdownMenu,
 } from '@/components/dropdown'
 import { Navbar, NavbarItem, NavbarSection, NavbarSpacer } from '@/components/navbar'
+import { NotificationsBell } from '@/components/notifications-bell'
 import {
   Sidebar,
   SidebarBody,
@@ -25,32 +26,30 @@ import {
 import { SidebarLayout } from '@/components/sidebar-layout'
 import {
   ArrowRightStartOnRectangleIcon,
-  ChevronDownIcon,
   ChevronUpIcon,
-  Cog8ToothIcon,
   ShieldCheckIcon,
   UserCircleIcon,
 } from '@heroicons/react/16/solid'
 import {
   BanknotesIcon,
   BoltIcon,
-  CalendarDaysIcon,
-  ChartBarSquareIcon,
+  CheckCircleIcon,
+  ClipboardDocumentListIcon,
   Cog6ToothIcon,
-  ComputerDesktopIcon,
-  GlobeAltIcon,
-  HandThumbUpIcon,
   HomeIcon,
   MegaphoneIcon,
-  NewspaperIcon,
   ScaleIcon,
   ServerStackIcon,
-  UserGroupIcon,
+  ViewColumnsIcon,
   UsersIcon,
 } from '@heroicons/react/20/solid'
 import { usePathname } from 'next/navigation'
 
-function AccountDropdownMenu({ anchor }: { anchor: 'top start' | 'bottom end' }) {
+function AccountDropdownMenu({
+  anchor,
+}: {
+  anchor: 'top start' | 'bottom end'
+}) {
   async function signOut() {
     try {
       await fetch('/api/auth/logout', { method: 'POST' })
@@ -79,9 +78,17 @@ function AccountDropdownMenu({ anchor }: { anchor: 'top start' | 'bottom end' })
   )
 }
 
+function initialsFrom(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return 'AX'
+  if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase()
+  return `${parts[0]![0]}${parts[1]![0]}`.toUpperCase()
+}
+
 export function ApplicationLayout({
   children,
   live,
+  user,
 }: {
   children: React.ReactNode
   live?: {
@@ -91,8 +98,16 @@ export function ApplicationLayout({
     discordOnline: number
     discordMembers: number
   }
+  user?: {
+    displayName: string
+    role: string
+    initials: string
+  }
 }) {
   let pathname = usePathname()
+  let displayName = user?.displayName ?? 'Staff'
+  let role = user?.role ?? 'HQ'
+  let initials = user?.initials ?? initialsFrom(displayName)
 
   return (
     <SidebarLayout
@@ -107,12 +122,17 @@ export function ApplicationLayout({
                 </Badge>
               </NavbarItem>
             )}
+            <NotificationsBell />
             <NavbarItem href="/announcements" aria-label="Announcements">
               <MegaphoneIcon />
             </NavbarItem>
             <Dropdown>
               <DropdownButton as={NavbarItem}>
-                <Avatar initials="AT" className="bg-[var(--apex-gold-dim)] text-[var(--apex-gold-bright)]" square />
+                <Avatar
+                  initials={initials}
+                  className="bg-[var(--apex-gold-dim)] text-[var(--apex-gold-bright)]"
+                  square
+                />
               </DropdownButton>
               <AccountDropdownMenu anchor="bottom end" />
             </Dropdown>
@@ -122,28 +142,13 @@ export function ApplicationLayout({
       sidebar={
         <Sidebar>
           <SidebarHeader>
-            <Dropdown>
-              <DropdownButton as={SidebarItem}>
-                <Avatar initials="AX" className="bg-[var(--apex-gold-dim)] font-display text-[var(--apex-gold-bright)]" />
-                <SidebarLabel className="font-head tracking-wide uppercase">Apex HQ</SidebarLabel>
-                <ChevronDownIcon />
-              </DropdownButton>
-              <DropdownMenu className="min-w-80 lg:min-w-64" anchor="bottom start">
-                <DropdownItem href="/settings">
-                  <Cog8ToothIcon />
-                  <DropdownLabel>HQ Settings</DropdownLabel>
-                </DropdownItem>
-                <DropdownDivider />
-                <DropdownItem href="/">
-                  <Avatar slot="icon" initials="AX" className="bg-[var(--apex-gold-dim)] text-[var(--apex-gold-bright)]" />
-                  <DropdownLabel>THE APEX · Network</DropdownLabel>
-                </DropdownItem>
-                <DropdownItem href="/servers">
-                  <Avatar slot="icon" initials="S3" className="bg-emerald-600 text-white" />
-                  <DropdownLabel>Season 3 Ops</DropdownLabel>
-                </DropdownItem>
-              </DropdownMenu>
-            </Dropdown>
+            <SidebarItem href="/">
+              <Avatar
+                initials="AX"
+                className="bg-[var(--apex-gold-dim)] font-display text-[var(--apex-gold-bright)]"
+              />
+              <SidebarLabel className="font-head tracking-wide uppercase">Apex HQ</SidebarLabel>
+            </SidebarItem>
           </SidebarHeader>
 
           <SidebarBody>
@@ -160,65 +165,52 @@ export function ApplicationLayout({
                 <ServerStackIcon />
                 <SidebarLabel>Servers</SidebarLabel>
               </SidebarItem>
-              <SidebarItem href="/analytics" current={pathname.startsWith('/analytics')}>
-                <ChartBarSquareIcon />
-                <SidebarLabel>Analytics</SidebarLabel>
-              </SidebarItem>
             </SidebarSection>
 
             <SidebarSection>
               <SidebarHeading>Operations</SidebarHeading>
-              <SidebarItem href="/announcements" current={pathname.startsWith('/announcements')}>
-                <MegaphoneIcon />
-                <SidebarLabel>Announcements</SidebarLabel>
-              </SidebarItem>
-              <SidebarItem href="/moderation" current={pathname.startsWith('/moderation')}>
+              <SidebarItem
+                href="/punishments"
+                current={pathname.startsWith('/punishments') || pathname.startsWith('/moderation')}
+              >
                 <ScaleIcon />
-                <SidebarLabel>Moderation</SidebarLabel>
+                <SidebarLabel>Punishments</SidebarLabel>
               </SidebarItem>
-              <SidebarItem href="/staff" current={pathname.startsWith('/staff')}>
-                <ShieldCheckIcon />
-                <SidebarLabel>Staff</SidebarLabel>
+              <SidebarItem href="/rules" current={pathname.startsWith('/rules')}>
+                <ClipboardDocumentListIcon />
+                <SidebarLabel>Rules</SidebarLabel>
               </SidebarItem>
               <SidebarItem href="/tickets" current={pathname.startsWith('/tickets')}>
                 <BoltIcon />
                 <SidebarLabel>Tickets</SidebarLabel>
               </SidebarItem>
+              <SidebarItem href="/staff" current={pathname.startsWith('/staff')}>
+                <ShieldCheckIcon />
+                <SidebarLabel>Staff</SidebarLabel>
+              </SidebarItem>
+              <SidebarItem href="/announcements" current={pathname.startsWith('/announcements')}>
+                <MegaphoneIcon />
+                <SidebarLabel>Announcements</SidebarLabel>
+              </SidebarItem>
             </SidebarSection>
 
             <SidebarSection>
-              <SidebarHeading>Growth</SidebarHeading>
-              <SidebarItem href="/votes" current={pathname.startsWith('/votes')}>
-                <HandThumbUpIcon />
-                <SidebarLabel>Vote Links</SidebarLabel>
+              <SidebarHeading>Staff Work</SidebarHeading>
+              <SidebarItem href="/board" current={pathname.startsWith('/board')}>
+                <ViewColumnsIcon />
+                <SidebarLabel>Kanban</SidebarLabel>
               </SidebarItem>
+              <SidebarItem href="/todo" current={pathname.startsWith('/todo')}>
+                <CheckCircleIcon />
+                <SidebarLabel>Todo</SidebarLabel>
+              </SidebarItem>
+            </SidebarSection>
+
+            <SidebarSection>
+              <SidebarHeading>Commerce</SidebarHeading>
               <SidebarItem href="/store" current={pathname.startsWith('/store')}>
                 <BanknotesIcon />
                 <SidebarLabel>Store</SidebarLabel>
-              </SidebarItem>
-              <SidebarItem href="/seasons" current={pathname.startsWith('/seasons')}>
-                <CalendarDaysIcon />
-                <SidebarLabel>Seasons & Sprints</SidebarLabel>
-              </SidebarItem>
-              <SidebarItem href="/teams" current={pathname.startsWith('/teams')}>
-                <UserGroupIcon />
-                <SidebarLabel>Teams</SidebarLabel>
-              </SidebarItem>
-            </SidebarSection>
-
-            <SidebarSection>
-              <SidebarHeading>Website</SidebarHeading>
-              <SidebarItem href="/website" current={pathname === '/website'}>
-                <GlobeAltIcon />
-                <SidebarLabel>theapex.gg Editor</SidebarLabel>
-              </SidebarItem>
-              <SidebarItem href="/news" current={pathname.startsWith('/news')}>
-                <NewspaperIcon />
-                <SidebarLabel>News CMS</SidebarLabel>
-              </SidebarItem>
-              <SidebarItem href="/website/preview" current={pathname.startsWith('/website/preview')}>
-                <ComputerDesktopIcon />
-                <SidebarLabel>Live Preview</SidebarLabel>
               </SidebarItem>
             </SidebarSection>
 
@@ -235,21 +227,25 @@ export function ApplicationLayout({
           <SidebarFooter className="max-lg:hidden">
             <div className="mb-3 flex items-center justify-between gap-2 px-2">
               <span className="text-xs/5 text-zinc-500">Network</span>
-              <Badge color="lime">Online</Badge>
+              <Badge color={live?.mcOnline ? 'lime' : 'zinc'}>
+                {live?.mcOnline ? 'Online' : 'Pulse'}
+              </Badge>
             </div>
             <Dropdown>
               <DropdownButton as={SidebarItem}>
                 <span className="flex min-w-0 items-center gap-3">
                   <Avatar
-                    initials="AT"
+                    initials={initials}
                     className="size-10 bg-[var(--apex-gold-dim)] text-[var(--apex-gold-bright)]"
                     square
                     alt=""
                   />
                   <span className="min-w-0">
-                    <span className="block truncate text-sm/5 font-medium text-zinc-100">atomisfat</span>
+                    <span className="block truncate text-sm/5 font-medium text-zinc-100">
+                      {displayName}
+                    </span>
                     <span className="block truncate text-xs/5 font-normal text-[var(--apex-text-muted)]">
-                      Owner · HQ
+                      {role} · HQ
                     </span>
                   </span>
                 </span>
